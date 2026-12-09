@@ -1,0 +1,48 @@
+name: Test
+
+# A pull request from a fork runs as an untrusted job, without tokens or the
+# registry. Pull requests from branches of this repository run on the push;
+# their skipped pull_request job takes another name, because a skipped job
+# would pass the required check of the same name.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) && 'Test' || 'Test (on push)' }} (${{ matrix.image }})
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: self-hosted
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - node:current-alpine
+          - node:24
+          - node:22
+          - node:22-alpine
+          - node:20
+          - node:20-alpine
+          - node:18-alpine
+          - node:18
+    steps:
+      - uses: livingdocsIO/actions/checkout@a1f1914c28a41eff6ac716e134b57efd6510d60e
+
+      # The native argon2 binding differs between musl and glibc, so each
+      # image installs its own copy outside the read-only checkout.
+      - name: Test
+        uses: livingdocsIO/actions/container@a1f1914c28a41eff6ac716e134b57efd6510d60e
+        with:
+          image: ${{ matrix.image }}
+          detach: false
+          volumes: .:/app:ro
+          command: sh -c "cp -R /app /src && cd /src && npm ci && npm test"

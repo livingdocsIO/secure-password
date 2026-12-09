@@ -25,11 +25,5 @@
   "bugs": {
     "url": "https://github.com/livingdocsIO/secure-password/issues"
   },
-  "homepage": "https://github.com/livingdocsIO/secure-password#readme",
-  "release": {
-    "extends": "@livingdocs/semantic-release-presets/npm-github",
-    "branches": [
-      "main"
-    ]
-  }
+  "homepage": "https://github.com/livingdocsIO/secure-password#readme"
 }

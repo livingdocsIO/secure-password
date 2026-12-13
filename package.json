@@ -4,7 +4,7 @@
   "description": "Making Password storage safer for all",
   "main": "index.js",
   "dependencies": {
-    "@node-rs/argon2": "^2.0.0",
+    "@node-rs/argon2": "^2.2.2",
     "@phc/format": "^1.0.0"
   },
   "scripts": {
